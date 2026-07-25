@@ -1,0 +1,13 @@
+{
+  "appId": "com.controlfigus.mundial2026",
+  "appName": "Control Figus · by Santiago Quipildor",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

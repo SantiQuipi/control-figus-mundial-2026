@@ -1,0 +1,63 @@
+{
+  "name": "control-figus-mundial-2026",
+  "version": "1.1.0",
+  "description": "Control de figuritas álbum Panini Mundial FIFA 2026",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "dist": "electron-builder --win",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "author": "Santiago Quipildor",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.controlfigus.mundial2026",
+    "productName": "Control Figus",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "app.css",
+      "supabase-config.js",
+      "supabase-sync.js",
+      "vendor/**/*",
+      "politica-privacidad.html",
+      "selecciones/**/*",
+      "*.png",
+      "*.jpg",
+      "package.json"
+    ],
+    "win": {
+      "sign": false,
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": [
+        "es"
+      ],
+      "language": "3082"
+    }
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.106.2"
+  }
+}

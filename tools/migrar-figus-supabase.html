@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Importar figuritas → Supabase · Control Figus</title>
+    <style>
+      :root {
+        --bg: #0f1419;
+        --card: #1a2332;
+        --accent: #00c853;
+        --text: #e8eef4;
+        --muted: #8b9cb3;
+        --border: #2d3a4f;
+        --warn: #ffb300;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        padding: 1.5rem;
+      }
+      h1 { font-size: 1.35rem; margin: 0 0 0.25rem; }
+      .sub { color: var(--muted); margin: 0 0 1.5rem; font-size: 0.95rem; }
+      section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        max-width: 52rem;
+      }
+      label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; }
+      input[type="text"],
+      input[type="file"],
+      textarea,
+      select {
+        width: 100%;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-monospace, monospace;
+        font-size: 0.85rem;
+      }
+      textarea { min-height: 120px; resize: vertical; }
+      .row { margin-bottom: 1rem; }
+      .row:last-child { margin-bottom: 0; }
+      button {
+        background: var(--accent);
+        color: #052010;
+        border: none;
+        font-weight: 700;
+        padding: 0.65rem 1.2rem;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-right: 0.5rem;
+        margin-top: 0.25rem;
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      #sqlOut {
+        min-height: 200px;
+        white-space: pre;
+        overflow: auto;
+      }
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 0.75rem;
+        font-size: 0.9rem;
+      }
+      .stat strong { color: var(--accent); }
+      .hint {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 0.35rem;
+      }
+      .warn {
+        background: rgba(255, 179, 0, 0.12);
+        border: 1px solid rgba(255, 179, 0, 0.35);
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        margin-bottom: 1rem;
+        max-width: 52rem;
+      }
+      code { background: var(--bg); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.85em; }
+      .err { color: #ff6b6b; font-size: 0.9rem; margin-top: 0.5rem; }
+      .ok { color: var(--accent); font-size: 0.9rem; margin-top: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Importar figuritas a Supabase</h1>
+    <p class="sub">
+      Convierte tu JSON local al SQL para la tabla <code>figus_collections</code>.
+      Ejecutá antes <code>supabase/schema.sql</code> en tu proyecto.
+    </p>
+
+    <div class="warn">
+      <strong>Antes de importar:</strong> creá un usuario en Supabase (Authentication → Users) y copiá su
+      <strong>User UID</strong>. Sin usuario en <code>auth.users</code>, el INSERT fallará por la clave foránea.
+    </div>
+
+    <section>
+      <div class="row">
+        <label for="userId">User UID (UUID de Supabase)</label>
+        <input
+          type="text"
+          id="userId"
+          placeholder="ej. a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          autocomplete="off"
+        />
+        <p class="hint">Authentication → Users → clic en el usuario → copiar UUID.</p>
+      </div>
+
+      <div class="row">
+        <label for="sheetFilter">Filtro de planilla (opcional)</label>
+        <select id="sheetFilter">
+          <option value="all">all — ver todo</option>
+          <option value="faltantes">faltantes</option>
+          <option value="repetidas">repetidas</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="jsonFile">Archivo JSON (Electron: figus-mundial-2026.json)</label>
+        <input type="file" id="jsonFile" accept=".json,application/json" />
+        <p class="hint">
+          Ruta típica en Windows:
+          <code>%APPDATA%\control-figus-mundial-2026\figus-mundial-2026.json</code>
+        </p>
+      </div>
+
+      <div class="row">
+        <label for="jsonPaste">O pegá el JSON aquí</label>
+        <textarea
+          id="jsonPaste"
+          placeholder='{"ARG1": 1, "BRA5": 2, "CC3": 1}'
+          spellcheck="false"
+        ></textarea>
+        <p class="hint">
+          Desde el navegador/Android (localStorage): abrí DevTools → Consola y ejecutá:
+          <code>localStorage.getItem("figus-mundial-2026-v1")</code>
+          — pegá el resultado (sin comillas externas si ya es objeto).
+        </p>
+      </div>
+
+      <button type="button" id="btnGenerate">Generar SQL</button>
+      <button type="button" class="secondary" id="btnCopy">Copiar SQL</button>
+      <div id="message"></div>
+      <div class="stats" id="stats" hidden>
+        <span class="stat">Figuritas con cantidad &gt; 0: <strong id="statCount">0</strong></span>
+        <span class="stat">Total unidades: <strong id="statUnits">0</strong></span>
+      </div>
+    </section>
+
+    <section>
+      <label for="sqlOut">SQL para Supabase → SQL Editor</label>
+      <textarea id="sqlOut" readonly placeholder="El SQL aparecerá aquí…"></textarea>
+      <p class="hint">
+        Usa <code>ON CONFLICT</code>: si ya importaste, volver a ejecutar actualiza <code>counts</code> sin duplicar filas.
+      </p>
+    </section>
+
+    <script>
+      const MAX_STICKER_COUNT = 99;
+      const UUID_RE =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+      function migrateRawCounts(raw) {
+        const out = {};
+        if (!raw || typeof raw !== "object") return out;
+        for (const [k, v] of Object.entries(raw)) {
+          const key = String(k).trim();
+          if (!key) continue;
+          if (typeof v === "boolean") {
+            if (v) out[key] = 1;
+          } else if (typeof v === "number" && Number.isFinite(v) && v > 0) {
+            out[key] = Math.min(MAX_STICKER_COUNT, Math.floor(v));
+          } else if (typeof v === "string" && v.trim() !== "") {
+            const n = parseInt(v, 10);
+            if (n > 0) out[key] = Math.min(MAX_STICKER_COUNT, n);
+          }
+        }
+        const n00 = out.FWC00;
+        if (n00 > 0) {
+          out["00"] = Math.max(out["00"] || 0, n00);
+          delete out.FWC00;
+        }
+        return out;
+      }
+
+      function parseInputJson(text) {
+        let data = JSON.parse(text);
+        if (typeof data === "string") {
+          data = JSON.parse(data);
+        }
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          throw new Error("El JSON debe ser un objeto { código: cantidad }.");
+        }
+        return migrateRawCounts(data);
+      }
+
+      function escapeSqlString(s) {
+        return s.replace(/\\/g, "\\\\").replace(/'/g, "''");
+      }
+
+      function buildSql(userId, counts, sheetFilter) {
+        const json = JSON.stringify(counts);
+        const jsonEscaped = escapeSqlString(json);
+        const filterEscaped = escapeSqlString(sheetFilter);
+        return `-- Control Figus — importación generada ${new Date().toISOString()}
+-- Usuario: ${userId}
+-- Figuritas: ${Object.keys(counts).length}
+
+insert into public.figus_collections (user_id, counts, sheet_view_filter, updated_at)
+values (
+  '${userId}'::uuid,
+  '${jsonEscaped}'::jsonb,
+  '${filterEscaped}',
+  now()
+)
+on conflict (user_id) do update set
+  counts = excluded.counts,
+  sheet_view_filter = excluded.sheet_view_filter,
+  updated_at = now();
+`;
+      }
+
+      function showMessage(html, isError) {
+        const el = document.getElementById("message");
+        el.className = isError ? "err" : "ok";
+        el.innerHTML = html;
+      }
+
+      function updateStats(counts) {
+        const keys = Object.keys(counts);
+        let units = 0;
+        for (const k of keys) units += counts[k];
+        document.getElementById("statCount").textContent = String(keys.length);
+        document.getElementById("statUnits").textContent = String(units);
+        document.getElementById("stats").hidden = false;
+      }
+
+      function getCountsFromInputs() {
+        const paste = document.getElementById("jsonPaste").value.trim();
+        const fileInput = document.getElementById("jsonFile");
+        if (paste) return parseInputJson(paste);
+        if (fileInput.files && fileInput.files[0]) {
+          throw new Error("Elegiste archivo: hacé clic en Generar después de que se cargue, o pegá el JSON.");
+        }
+        throw new Error("Cargá un archivo JSON o pegá el contenido.");
+      }
+
+      document.getElementById("jsonFile").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("jsonPaste").value = reader.result;
+          showMessage("Archivo cargado en el área de texto. Revisá y pulsá <strong>Generar SQL</strong>.", false);
+        };
+        reader.onerror = () => showMessage("No se pudo leer el archivo.", true);
+        reader.readAsText(f, "utf-8");
+      });
+
+      document.getElementById("btnGenerate").addEventListener("click", () => {
+        try {
+          const userId = document.getElementById("userId").value.trim();
+          if (!UUID_RE.test(userId)) {
+            throw new Error("User UID inválido. Debe ser un UUID como el de Supabase Auth.");
+          }
+          const counts = getCountsFromInputs();
+          if (Object.keys(counts).length === 0) {
+            throw new Error("No hay figuritas con cantidad > 0 en el JSON.");
+          }
+          const sheetFilter = document.getElementById("sheetFilter").value;
+          const sql = buildSql(userId, counts, sheetFilter);
+          document.getElementById("sqlOut").value = sql;
+          updateStats(counts);
+          showMessage(
+            `Listo: ${Object.keys(counts).length} códigos. Copiá el SQL y ejecutalo en Supabase → SQL.`,
+            false
+          );
+        } catch (err) {
+          showMessage(err.message || String(err), true);
+        }
+      });
+
+      document.getElementById("btnCopy").addEventListener("click", async () => {
+        const sql = document.getElementById("sqlOut").value;
+        if (!sql.trim()) {
+          showMessage("Primero generá el SQL.", true);
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(sql);
+          showMessage("SQL copiado al portapapeles.", false);
+        } catch {
+          document.getElementById("sqlOut").select();
+          showMessage("Seleccioná el texto manualmente (Ctrl+C).", true);
+        }
+      });
+    </script>
+  </body>
+</html>

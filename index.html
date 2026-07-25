@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Control Figus — Mundial 2026 · by Santiago Quipildor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <div class="main-bg" aria-hidden="true"></div>
+    <div class="shape shape1" aria-hidden="true"></div>
+    <div class="shape shape2" aria-hidden="true"></div>
+    <div class="shape shape3" aria-hidden="true"></div>
+    <div class="shape shape4" aria-hidden="true"></div>
+
+    <nav class="navbar" id="siteNavbar" role="navigation" aria-label="Principal">
+      <div class="navbar-brand">
+        <img
+          class="wc26-logo"
+          src="2026_FIFA_World_Cup_Logo_2023-s2560.png"
+          width="140"
+          height="140"
+          alt="FIFA World Cup 2026"
+          decoding="async"
+        />
+        <div class="logo">CONTROL<span>FIGUS</span></div>
+      </div>
+      <div
+        class="navbar-compact-summary"
+        id="navbarCompactSummary"
+        aria-hidden="true"
+        aria-live="polite"
+      >
+        <span class="navbar-compact-pct" id="compactPct">0%</span>
+        <span class="navbar-compact-sep" aria-hidden="true">·</span>
+        <span class="navbar-compact-detail" id="compactDetail">0 / 980</span>
+        <span class="navbar-compact-sep" aria-hidden="true">·</span>
+        <span class="navbar-compact-missing" id="compactMissing">0 faltan</span>
+      </div>
+      <div class="nav-meta">
+        <div class="auth-panel" id="authPanel">
+          <div class="auth-panel__head">
+            <span class="auth-sync-dot" id="authSyncDot" title="Sincronización"></span>
+            <span class="auth-status-text" id="authStatusText">Sin sesión</span>
+            <button
+              type="button"
+              class="btn btn-secondary mobile-summary-btn"
+              id="btnShowHeaderSummary"
+              hidden
+            >
+              Resumen
+            </button>
+            <button type="button" class="btn btn-secondary auth-toggle-btn" id="btnAuthToggle" aria-expanded="false">
+              Cuenta
+            </button>
+          </div>
+          <div class="auth-panel__body" id="authPanelBody" hidden>
+            <form class="auth-form" id="authForm">
+              <input
+                type="email"
+                id="authEmail"
+                class="auth-input"
+                placeholder="Email"
+                autocomplete="username"
+                required
+              />
+              <input
+                type="password"
+                id="authPassword"
+                class="auth-input"
+                placeholder="Contraseña"
+                autocomplete="current-password"
+                minlength="6"
+                required
+              />
+              <div class="auth-form-actions">
+                <button type="submit" class="btn btn-primary auth-btn" id="btnAuthLogin">Entrar</button>
+                <button type="button" class="btn btn-secondary auth-btn" id="btnAuthRegister">Crear cuenta</button>
+                <button type="button" class="btn btn-secondary auth-btn auth-btn--logout" id="btnAuthLogout" hidden>
+                  Salir
+                </button>
+              </div>
+            </form>
+            <p class="auth-hint" id="authHint">
+              Con sesión iniciada podés marcar figuritas; todo se guarda en tu cuenta en la nube.
+            </p>
+            <p class="auth-error" id="authError" role="alert" hidden></p>
+          </div>
+        </div>
+        <div class="progress-stats" id="progressStats" aria-live="polite">
+          <div class="progress-chip progress-chip--album">
+            <span class="progress-chip__value" id="progressCount">0 / 980</span>
+            <span class="progress-chip__label">Álbum base</span>
+          </div>
+          <div class="progress-chip progress-chip--cc" id="progressCcChip" title="Promo Coca-Cola (no suma al % del álbum)">
+            <span class="progress-chip__value" id="progressCcCount">0 / 14</span>
+            <span class="progress-chip__label">Coca-Cola</span>
+          </div>
+          <div class="progress-chip progress-chip--pct" id="progressPctChip">
+            <span class="progress-chip__value" id="progressPct">0%</span>
+            <span class="progress-chip__label">Completo</span>
+          </div>
+          <div class="progress-chip progress-chip--missing" id="progressMissingChip">
+            <span class="progress-chip__value" id="progressMissing">980</span>
+            <span class="progress-chip__label" id="progressMissingLabel">Faltan</span>
+          </div>
+          <div class="progress-chip progress-chip--repeats">
+            <span class="progress-chip__value" id="progressRepeats">0</span>
+            <span class="progress-chip__label">Repetidas</span>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="app-main" id="appMain">
+      <section class="sheet-panel" aria-labelledby="sheetHeading">
+        <div class="sheet-title-row">
+          <h1 class="sheet-title" id="sheetHeading">Planilla de control — Mundial 2026</h1>
+          <div class="sheet-title-actions">
+            <button
+              type="button"
+              class="btn btn-secondary repeats-export-btn"
+              id="btnCopyFaltantes"
+              title="Copia al portapapeles las figuritas que no tenés (cantidad 0), por sección"
+            >
+              Copiar faltantes
+            </button>
+            <button type="button" class="btn btn-danger btn-danger--sheet" id="btnClear">
+              Limpiar todo
+            </button>
+          </div>
+        </div>
+        <div class="sheet-view-row">
+          <span class="sheet-view-label" id="sheetViewLabel">Ver planilla</span>
+          <div class="sheet-view-toggles" role="group" aria-labelledby="sheetViewLabel">
+            <button type="button" class="sheet-view-btn is-active" data-sheet-view="all">Todas</button>
+            <button type="button" class="sheet-view-btn" data-sheet-view="faltantes">Solo faltantes</button>
+            <button type="button" class="sheet-view-btn" data-sheet-view="repetidas">Solo repetidas</button>
+          </div>
+        </div>
+        <div class="sheet-search-row" role="search" aria-labelledby="stickerSearchLabel">
+          <label class="sheet-search-label" id="stickerSearchLabel" for="stickerSearchInput">Filtrar figuritas</label>
+          <div class="sheet-search-controls">
+            <input
+              type="search"
+              id="stickerSearchInput"
+              class="sheet-search-input"
+              placeholder="Ej.: ARG12, Brasil, 12, FWC5… solo quedan las que coinciden"
+              enterkeyhint="search"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" id="btnClearStickerSearch" class="btn btn-secondary sheet-search-clear">
+              Limpiar
+            </button>
+          </div>
+          <p class="sheet-search-status" id="stickerSearchStatus" aria-live="polite"></p>
+        </div>
+        <div id="sheetGrid"></div>
+      </section>
+
+      <section class="sheet-panel repeats-wrap" aria-labelledby="repeatsHeading">
+        <div class="repeats-header-row">
+          <h2 class="sheet-title repeats-title" id="repeatsHeading">Figuritas repetidas</h2>
+          <button
+            type="button"
+            class="btn btn-secondary repeats-export-btn"
+            id="btnExportRepetidas"
+            title="Copia al portapapeles un listado por país o sección (solo numeraciones con 2 o más copias)"
+          >
+            Copiar repetidas
+          </button>
+        </div>
+        <p class="sheet-sub repeats-intro" id="repeatsIntro"></p>
+        <div id="repeatsList" class="repeats-list"></div>
+      </section>
+    </main>
+
+    <div
+      class="login-prompt-overlay"
+      id="loginPromptOverlay"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="loginPromptTitle"
+      aria-describedby="loginPromptDesc"
+    >
+      <div class="login-prompt-card">
+        <p class="login-prompt-eyebrow">¡Ey!</p>
+        <h2 class="login-prompt-title" id="loginPromptTitle">Llevá tu conteo en tu cuenta</h2>
+        <p class="login-prompt-desc" id="loginPromptDesc">
+          Para marcar figuritas tenés que entrar o registrarte. Tu colección se guarda en tu cuenta y la
+          ves en el celular, la PC o donde abras la app. Sin sesión no se guarda nada en el navegador.
+        </p>
+        <div class="login-prompt-actions">
+          <button type="button" class="btn btn-primary" id="btnLoginPromptGo">
+            Entrar o registrarme
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnLoginPromptLater">Ahora no</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer" id="appFooter" role="contentinfo">
+      <p class="app-footer-author">by Santiago Quipildor</p>
+      <p class="app-footer-rights">
+        © 2026 Santiago Quipildor. Todos los derechos reservados sobre esta aplicación.
+      </p>
+      <p class="app-footer-disclaimer">
+        FIFA, Copa Mundial, Panini, Coca-Cola y demás marcas o logotipos mostrados son propiedad de sus titulares. Esta app no oficial es solo para uso personal y no está afiliada a ninguno de ellos.
+      </p>
+    </footer>
+
+    <div class="mobile-album-dock" id="mobileAlbumBar" aria-label="Abrir planilla del álbum">
+      <p class="mobile-album-dock__hint">Tu resumen arriba · Marcá figuritas con sesión iniciada</p>
+      <button type="button" class="btn btn-primary mobile-album-dock__btn" id="btnGoToAlbum">
+        Ir al álbum de figuritas
+      </button>
+    </div>
+
+    <script src="vendor/supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-sync.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>

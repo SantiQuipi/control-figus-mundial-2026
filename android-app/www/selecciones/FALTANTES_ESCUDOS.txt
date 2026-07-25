@@ -1,0 +1,4 @@
+Lista de escudos para el Mundial 2026: completa en esta carpeta.
+La app usa los nombres definidos en renderer.js (LOGO_FILE_BY_FIFA).
+
+Si agregás una selección nueva, usá el mismo estilo de nombre (minúsculas, sin espacios, guiones bajos si hace falta).
